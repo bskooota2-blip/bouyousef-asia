@@ -1,0 +1,22 @@
+{
+  "before": 489,
+  "after": 539,
+  "added": 53,
+  "removed": [
+    "Health Land Spa Asoke",
+    "Health Land Spa Sathorn",
+    "Health Land Spa Ekkamai"
+  ],
+  "added_by_category": {
+    "الفنادق": 14,
+    "الأسواق": 8,
+    "المطاعم": 8,
+    "الكافيهات": 5,
+    "السياحة والمعالم": 1,
+    "المستشفيات": 3,
+    "العيادات": 11,
+    "العلاج الطبيعي": 1,
+    "السبا والمساج": 2
+  },
+  "notes": "Partial expansion; unverified stars and exact addresses explicitly marked; no changes to other pages."
+}
