@@ -35,7 +35,7 @@ if(weather)node.appendChild(weather);
 const known={
  'hong-kong-island':[22.2819,114.1582,'جزيرة هونغ كونغ'],kowloon:[22.3167,114.1833,'كولون'], 'new-territories':[22.3964,114.1095,'الأقاليم الجديدة'],central:[22.282,114.158,'سنترال'], 'causeway-bay':[22.2802,114.1859,'كوزواي باي'],lantau:[22.2667,113.95,'لانتاو'], 'mong-kok':[22.3193,114.1694,'مونغ كوك'], 'sha-tin':[22.3836,114.1883,'شا تين'], 'tsim-sha-tsui':[22.2988,114.1722,'تسيم شا تسوي'], 'macau-peninsula':[22.1987,113.5439,'شبه جزيرة مكاو'],taipa:[22.1569,113.5610,'تايبا'],cotai:[22.1444,113.563,'كوتاي'],coloane:[22.1176,113.5578,'كولوان']
 };
-function qibla(lat,lon){const rad=Math.PI/180,d=39.8262*rad-lat*rad,L=(21.4225-lon)*rad;return(Math.atan2(Math.sin(L),Math.cos(lat*rad)*Math.tan(21.4225*rad)-Math.sin(lat*rad)*Math.cos(L))/rad+360)%360}
+function qibla(lat,lon){const rad=Math.PI/180,L=(39.8262-lon)*rad;return(Math.atan2(Math.sin(L),Math.cos(lat*rad)*Math.tan(21.4225*rad)-Math.sin(lat*rad)*Math.cos(L))/rad+360)%360}
 if(config.kind==='city'&&!prayer&&known[city]){
  const [lat,lon,label]=known[city];
  const wrap=document.createElement('section');wrap.className='by052-live-widget';wrap.dir='rtl';
