@@ -46,24 +46,24 @@
 /* Unified live Qibla dial */
 (function(){
 const selector='.hk-v032-compass,.mc-v040-compass,.gz-qibla-panel .qibla,.gz-qibla-panel .by4-compass,.by052-qibla';
+const style=document.createElement('style');style.textContent=".byUnifiedCompass .compass{direction:ltr;position:relative;width:94px;height:94px;flex-shrink:0;border:5px solid #caa256;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 20%,#d8efff 100%);box-shadow:0 3px 12px #116a9c2b,inset 0 0 0 2px #fff}\n.byUnifiedCompass .compass-n,.byUnifiedCompass .compass-e,.byUnifiedCompass .compass-s,.byUnifiedCompass .compass-w{position:absolute;font-weight:900;font-size:11px;color:#0a4a80;line-height:1}.byUnifiedCompass .compass-n{top:3px;left:50%;transform:translateX(-50%);color:#c23c3c}.byUnifiedCompass .compass-s{bottom:3px;left:50%;transform:translateX(-50%)}.byUnifiedCompass .compass-e{right:5px;top:50%;transform:translateY(-50%)}.byUnifiedCompass .compass-w{left:5px;top:50%;transform:translateY(-50%)}\n.byUnifiedCompass .compass-needle{position:absolute;top:50%;left:50%;display:block;width:70px;height:70px;margin:-35px 0 0 -35px;text-align:center;font-size:40px;line-height:70px;color:#c33b34;text-shadow:0 1px 2px #fff;transform:rotate(-90deg);transition:transform .25s}\n.byUnifiedCompass .compass-hub{position:absolute;width:10px;height:10px;background:#0d5791;border:2px solid white;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}\n.byUnifiedCompass .compass{width:88px!important;height:88px!important;margin:auto!important;box-sizing:border-box}.byUnifiedCompass{direction:ltr;width:100%;display:flex;justify-content:center}.byUnifiedCompass .compass-needle{width:70px!important;height:70px!important;margin:-35px 0 0 -35px!important}";document.head.append(style);
 let heading=null, listening=false, timer;
 const cards=new Map();
 function draw(card,state){
  const b=parseFloat(state.degree.textContent);if(!Number.isFinite(b))return;
- const a=b*Math.PI/180;state.marker.setAttribute('x',String(50+34*Math.sin(a)));state.marker.setAttribute('y',String(50-34*Math.cos(a)+5));
- state.arrow.setAttribute('transform','rotate('+(heading??0)+' 50 50)');state.arrow.style.visibility=heading===null?'hidden':'visible';
+ const a=b*Math.PI/180, dial=state.marker.parentElement,r=Math.max(15,dial.clientWidth/2-13);state.marker.style.left=(dial.clientWidth/2+r*Math.sin(a))+'px';state.marker.style.top=(dial.clientHeight/2-r*Math.cos(a))+'px';state.marker.style.transform='translate(-50%,-50%)';state.arrow.style.transform='rotate('+((heading??0)-90)+'deg)';
 }
 function scan(){document.querySelectorAll(selector).forEach(card=>{
  if(cards.has(card)||card.closest('[hidden]'))return;
- const degree=card.querySelector('#hk-v032-bearing,#mc-v040-qibla,.direction,strong:not(:first-child),.by4-degree')||Array.from(card.querySelectorAll('strong,b,span,div')).find(e=>/^\s*\d+(?:\.\d+)?\s*°\s*$/.test(e.textContent));
+ const degree=Array.from(card.querySelectorAll('#hk-v032-bearing,#mc-v040-qibla,.direction,.by4-degree,strong,b,span,div')).find(e=>/^\s*\d+(?:\.\d+)?\s*°\s*$/.test(e.textContent));
  if(!degree)return;
  const old=card.querySelector('.hk-v032-dial,.mc-v040-dial,.by4-dial,.by1073-direction-dial,.compass');
  const host=document.createElement('div');host.style.cssText='width:84px;max-width:100%;margin:2px auto;direction:ltr';
- host.innerHTML='<svg viewBox="0 0 100 100" width="100%" style="display:block"><circle cx="50" cy="50" r="46" fill="#f0f8ff" stroke="#caa256" stroke-width="5"/><g font-size="10" fill="#17466b" text-anchor="middle"><text x="50" y="15">ش</text><text x="87" y="54">ق</text><text x="50" y="92">ج</text><text x="13" y="54">غ</text></g><path data-arrow d="M50 19 L56 50 L44 50 Z" fill="#c62828"/><circle cx="50" cy="50" r="3" fill="#17466b"/><text data-kaaba font-size="17" text-anchor="middle">🕋</text></svg>';
+ host.className='byUnifiedCompass';host.innerHTML="<div aria-label=\"بوصلة اتجاه القبلة؛ رمز الكعبة يشير إلى الاتجاه\" class=\"compass\"><span class=\"compass-n\">ش</span><span class=\"compass-e\">ق</span><span class=\"compass-w\">غ</span><span class=\"compass-s\">ج</span><span aria-hidden=\"true\" class=\"compass-needle\" data-arrow style=\"direction:ltr\"><svg viewBox=\"0 0 70 70\" width=\"100%\" height=\"100%\" aria-hidden=\"true\" style=\"display:block\"><path d=\"M65 35 L35 27 L35 43 Z\" fill=\"#c62828\"/></svg></span><span data-kaaba style=\"position:absolute;left:50%;top:50%;font-size:20px;line-height:1;z-index:3;pointer-events:none\">🕋</span><span class=\"compass-hub\"></span></div>";
  if(old){old.style.setProperty('display','none','important');old.after(host)}else card.prepend(host);
- const btn=document.createElement('button');btn.type='button';btn.textContent='↻ تفعيل / تحديث البوصلة';btn.style.cssText='font:inherit;font-size:11px;padding:3px 6px;border:1px solid #70b8ed;border-radius:6px;background:white;color:#083766;cursor:pointer';
+ const btn=document.createElement('button');btn.type='button';btn.textContent='تفعيل البوصلة';btn.style.cssText='font:inherit;font-size:11px;padding:3px 6px;border:1px solid #70b8ed;border-radius:6px;background:white;color:#083766;cursor:pointer';
  const status=document.createElement('div');status.style.cssText='font-size:10px;line-height:1.2';status.textContent='اتجاه جغرافي • فعّل المستشعر';status.setAttribute('role','status');
- card.append(btn,status);card.style.setProperty('height','auto','important');card.style.setProperty('max-height','none','important');
+ card.querySelectorAll('.by4-qibla-enable,.by4-qibla-status').forEach(e=>e.style.setProperty('display','none','important'));card.append(btn,status);card.style.setProperty('height','auto','important');card.style.setProperty('max-height','none','important');
  const state={degree,marker:host.querySelector('[data-kaaba]'),arrow:host.querySelector('[data-arrow]'),status};cards.set(card,state);btn.onclick=enable;draw(card,state);
  });for(const [card,state] of cards)draw(card,state);}
  function say(s){for(const state of cards.values())state.status.textContent=s;}
