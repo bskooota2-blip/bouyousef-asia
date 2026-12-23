@@ -2020,4 +2020,5 @@ function read(e){if(!active)return;let h;if(Number.isFinite(e.webkitCompassHeadi
 const screenAngle=screen.orientation?.angle??window.orientation??0;h=(h+screenAngle+360)%360;window.byQiblaHeading=h;const b=Number(needle.dataset.bearing);if(Number.isFinite(b))needle.style.transform='rotate('+(h-90)+'deg)';clearTimeout(timer);timer=setTimeout(timeout,12000);say('بوصلة حية تقريبية • اتجاه المدينة المختارة','Approximate live compass • selected city','实时近似指南针 · 所选城市');}
 button.addEventListener('click',async function(){stop();lastAbsolute=0;try{if(!window.isSecureContext||!window.DeviceOrientationEvent)throw Error('unsupported');if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted'){say('لم يتم السماح بالوصول إلى مستشعر الاتجاه','Motion permission denied','方向权限被拒绝');return;}active=true;window.addEventListener('deviceorientationabsolute',read);window.addEventListener('deviceorientation',read);say('حرّك الهاتف أفقياً بعيداً عن المعادن','Move phone flat away from metal','请水平移动手机并远离金属');timer=setTimeout(timeout,10000);}catch(e){say('تعذر تفعيل البوصلة في هذا المتصفح','Compass unavailable in this browser','此浏览器无法启用指南针');}});
 })();
-</script></body></html>
+</script><script defer src="../../shared/nearby-v176.js" data-country="china"></script>
+</body></html>

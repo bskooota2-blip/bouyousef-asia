@@ -200,3 +200,6 @@ function ready(){place();if(inChina){let scheduled=false;const watch=new Mutatio
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();
+
+/* BouYousef nearby search */
+(function(){if(window.BY_NEARBY_LOADED||window.BY_NEARBY_LOADING)return;var current=document.currentScript;if(!current||!current.src)return;window.BY_NEARBY_LOADING=true;var s=document.createElement('script');s.src=new URL('nearby-v176.js',current.src).href;s.onerror=function(){window.BY_NEARBY_LOADING=false;};document.head.appendChild(s);})();
