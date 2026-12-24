@@ -48,3 +48,6 @@ window.BY164_SEARCH={find:q=>rows.filter(r=>norm(q).split(' ').filter(Boolean).e
 
 /* BouYousef nearby search */
 (function(){if(window.BY_NEARBY_LOADED||window.BY_NEARBY_LOADING)return;var current=document.currentScript;if(!current||!current.src)return;window.BY_NEARBY_LOADING=true;var s=document.createElement('script');s.src=new URL('nearby-v176.js',current.src).href;s.onerror=function(){window.BY_NEARBY_LOADING=false;};document.head.appendChild(s);})();
+
+/* V177: load the unified Qibla on city templates that replaced their old prayer widget. */
+(function(){if(window.BY177_QIBLA)return;const script=document.currentScript;if(!script?.src)return;const s=document.createElement('script');s.src=new URL('prayer-layout-v088.js?v=177',script.src).href;document.head.appendChild(s);})();
