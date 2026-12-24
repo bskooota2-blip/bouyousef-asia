@@ -43,11 +43,11 @@
   else apply();
 })();
 
-/* V177 – one fixed geographic dial (as in China), with a live phone-heading needle. */
+/* V178 – one fixed geographic dial (as in China), with a live phone-heading needle. */
 (function(){
 'use strict';
-if(window.BY177_QIBLA)return;
-window.BY177_QIBLA=true;
+if(window.BY178_QIBLA||window.BY177_QIBLA)return;
+window.BY178_QIBLA=true;
 const selector='.by4-compass,.hk-v032-compass,.mc-v040-compass,.gz-qibla-panel .qibla,.by052-qibla,.by177-city-qibla';
 const norm=n=>((n%360)+360)%360;
 const bearing=(lat,lon)=>{const r=Math.PI/180,p=lat*r,d=(39.8262-lon)*r;return norm(Math.atan2(Math.sin(d),Math.cos(p)*Math.tan(21.4225*r)-Math.sin(p)*Math.cos(d))/r);};
@@ -61,17 +61,17 @@ style.textContent=`
 .by177-arrow svg{display:block;width:100%;height:100%}.by177-kaaba{position:absolute;transform:translate(-50%,-50%);font-size:17px;line-height:1;z-index:3;pointer-events:none}
 .by177-controls{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-width:0;direction:rtl}
 .by177-controls button{font:700 12px/1.4 Tahoma,Arial,sans-serif;padding:5px 9px;border:1px solid #70b8ed;border-radius:8px;background:#fff;color:#083766;cursor:pointer}
-.by177-status{font:400 11px/1.4 Tahoma,Arial,sans-serif;color:#315a78;overflow-wrap:anywhere;max-width:100%}
+.by177-status{font:400 11px/1.4 Tahoma,Arial,sans-serif;color:#315a78;overflow-wrap:anywhere;max-width:100%}\n.by178-reading{font:700 11px/1.4 Tahoma,Arial,sans-serif;color:#165079;text-align:center;min-height:16px}.by178-version{font:400 10px/1.4 Tahoma,Arial,sans-serif;color:#57758a}.by178-aligned{color:#0c7739!important}.by177-controls button{background:#0b4c88!important;color:#fff!important;min-height:32px!important}
 .by177-city-qibla{padding:12px;border:1px solid #cba35b;background:#f1faff;border-radius:16px;color:#083766;min-height:175px}
 .by177-city-qibla strong{font-size:22px;direction:ltr}
 `;
 document.head.append(style);
 let heading=null,active=false,timer=0,lastAbsolute=0,attempt=0,angle=null;
-let message='اتجاه المدينة المختارة • فعّل البوصلة';
+let message='اتجاه القبلة من الشمال الجغرافي';
 const cards=new Map();
-function say(s){message=s;for(const state of cards.values()){state.status.textContent=s;state.button.textContent=active?'↻ تحديث البوصلة':'تفعيل / تحديث البوصلة';}}
+function say(s){message=s;for(const state of cards.values()){state.status.textContent=s;state.button.textContent=active?'↻ تحديث البوصلة':'🧭 تشغيل البوصلة';}}
 function getDegree(card){return [...card.querySelectorAll('#by4-bearing,#hk-v032-bearing,#mc-v040-qibla,.direction,.by4-degree,strong,b,span,div')].find(e=>/^\s*\d+(?:\.\d+)?\s*°\s*$/.test(e.textContent));}
-function draw(state){const b=parseFloat(state.degree.textContent);if(!Number.isFinite(b))return;const a=b*Math.PI/180;state.marker.style.left=(50+36*Math.sin(a))+'%';state.marker.style.top=(50-36*Math.cos(a))+'%';state.arrow.style.transform='rotate('+((angle??0)-90)+'deg)';state.arrow.style.opacity=heading===null?'.35':'1';}
+function draw(state){const b=parseFloat(state.degree.textContent);if(!Number.isFinite(b))return;const a=b*Math.PI/180;state.marker.style.left=(50+36*Math.sin(a))+'%';state.marker.style.top=(50-36*Math.cos(a))+'%';state.arrow.style.transform='rotate('+((angle??0)-90)+'deg)';state.arrow.style.opacity=heading===null?'.35':'1';if(heading===null){state.reading.textContent='اتجاه الهاتف: —';state.reading.classList.remove('by178-aligned');}else{const delta=norm(b-heading+180)-180;const aligned=Math.abs(delta)<=5;state.reading.textContent=aligned?'✓ باتجاه القبلة':'اتجاه الهاتف: '+Math.round(heading)%360+'° • '+(delta>0?'يمين ':'يسار ')+Math.round(Math.abs(delta))+'°';state.reading.classList.toggle('by178-aligned',aligned);}}
 function scan(){
  for(const [card,state] of cards){if(!card.isConnected||!card.contains(state.degree)||!card.contains(state.host)){cards.delete(card);state.host.remove();state.controls.remove();}}
  for(const card of document.querySelectorAll(selector)){
@@ -81,17 +81,17 @@ function scan(){
   const host=document.createElement('div');host.className='by177-dial';host.setAttribute('role','img');host.setAttribute('aria-label','اتجاه القبلة: الكعبة ثابتة والسهم يمثل اتجاه الهاتف');
   host.innerHTML='<span class="by177-n">ش</span><span class="by177-e">ق</span><span class="by177-s">ج</span><span class="by177-w">غ</span><span class="by177-arrow" aria-hidden="true"><svg viewBox="0 0 70 70" aria-hidden="true"><path d="M65 35 L35 27 L35 43 Z" fill="#c62828"/><path d="M5 35 L35 27 L35 43 Z" fill="#242424"/></svg></span><span class="by177-kaaba" aria-hidden="true">🕋</span>';
   const controls=document.createElement('div');controls.className='by177-controls';
-  const button=document.createElement('button');button.type='button';button.textContent=active?'↻ تحديث البوصلة':'تفعيل / تحديث البوصلة';
+  const button=document.createElement('button');button.type='button';button.textContent=active?'↻ تحديث البوصلة':'🧭 تشغيل البوصلة';
   const status=document.createElement('div');status.className='by177-status';status.setAttribute('role','status');status.textContent=message;
-  button.addEventListener('click',enable);controls.append(button,status);
+  const reading=document.createElement('div');reading.className='by178-reading';reading.textContent='اتجاه الهاتف: —';const version=document.createElement('span');version.className='by178-version';version.textContent='Qibla V178';button.addEventListener('click',enable);controls.append(button,reading,status,version);
   for(const old of card.querySelectorAll('.hk-v032-dial,.mc-v040-dial,.by4-dial,.by1073-direction-dial,.compass,.by4-qibla-enable,.by4-qibla-status'))old.style.setProperty('display','none','important');
   card.classList.add('by177-qibla-active');degree.before(host);card.append(controls);
-  const state={degree,host,controls,button,status,marker:host.querySelector('.by177-kaaba'),arrow:host.querySelector('.by177-arrow')};cards.set(card,state);draw(state);
+  const state={degree,host,controls,button,status,reading,marker:host.querySelector('.by177-kaaba'),arrow:host.querySelector('.by177-arrow')};cards.set(card,state);draw(state);
  }
  for(const card of cards.keys())for(const old of card.querySelectorAll('.by1073-direction-dial'))old.style.setProperty('display','none','important');
 }
 function stop(){active=false;clearTimeout(timer);window.removeEventListener('deviceorientationabsolute',read);window.removeEventListener('deviceorientation',read);heading=null;angle=null;scan();}
-function timeout(){stop();say('لم تصل بيانات الاتجاه؛ تحقق من صلاحيات الحركة وأعد التفعيل');}
+function timeout(){stop();say('لم تصل بيانات الاتجاه. اسمح بالحركة والمستشعرات في المتصفح ثم اضغط تشغيل البوصلة');}
 function read(e){
  if(!active)return;let h;
  if(Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
@@ -116,7 +116,7 @@ async function enable(){
   if(id!==attempt)return;active=true;
   window.addEventListener('deviceorientationabsolute',read);window.addEventListener('deviceorientation',read);
   say('حرّك الهاتف أفقيًا بعيدًا عن المعادن');timer=setTimeout(timeout,10000);
- }catch(e){if(id===attempt)say('تعذر تفعيل البوصلة في هذا المتصفح؛ افتحها في Chrome أو Safari');}
+ }catch(e){if(id===attempt)say('المستشعر غير متاح هنا؛ افتح الموقع مباشرة في Chrome أو Safari');}
 }
 function addCityCard(){
  const cfg=window.BY164_DATA,coords=cfg?.coordinates;
