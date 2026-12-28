@@ -17,13 +17,13 @@
      const key=c.slug+'|'+section+'|'+r.id;if(seen.has(key))continue;seen.add(key);
      const names=norm([r.ar,r.en,r.zh,r.searchAliases].flat(Infinity).filter(v=>typeof v==='string').join(' '));
      const sec=sections.find(s=>s.id===section)||{};
-     const search=norm(fields.map(k=>r[k]).flat(Infinity).concat(c.ar,c.en,zhCity[i],sec.ar,sec.en,sec.zh,window.BY170?.words(r)||'',window.BY172?.words(window.BY172.key('china',c.slug,r.id))||'').filter(v=>typeof v==='string').join(' '));
+     const search=norm(fields.map(k=>r[k]).flat(Infinity).concat(c.ar,c.en,zhCity[i],sec.ar,sec.en,sec.zh,window.BYLocalize?.words(c.ar),window.BYLocalize?.words(sec.ar),window.BY170?.words(r)||'',window.BY172?.words(window.BY172.key('china',c.slug,r.id))||'').filter(v=>typeof v==='string').join(' '));
      result.push({type:'place',city:i,slug:c.slug,section,id:String(r.id),name:r.ar,ar:r.ar,en:r.en||'',zh:r.zh||'',description:r.note||r.features||r.signatureDrink||'',names,search});
     }
    }
   });return result;
  }
- function matches(row,q){const terms=norm(q).split(' ').filter(Boolean);return terms.length>0&&terms.every(t=>row.search.includes(t));}
+ function matches(row,q){const terms=norm(q).split(' ').filter(Boolean);return terms.length>0&&terms.every(t=>(row.search+' '+norm([row.name,row.ar,row.description].map(v=>window.BYLocalize?.words(v)||'').join(' '))).includes(t));}
  function score(row,q){const query=norm(q),terms=query.split(' ').filter(Boolean),name=norm(row.name||row.ar);return (row.type==='place'?10:0)+(name===query?90:0)+(name.startsWith(query)?30:0)+(terms.every(t=>(row.names||name).includes(t))?45:0);}
  function find(q,slug){return records(slug).filter(r=>matches(r,q)).sort((a,b)=>score(b,q)-score(a,q));}
  window.BY2_SEARCH_INDEX={norm,records,matches,score,find};
