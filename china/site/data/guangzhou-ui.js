@@ -117,7 +117,7 @@
     year.setAttribute('aria-label',opening);
     if(r.openingSourceUrl)year.title=opening+' — '+r.openingSourceUrl;
     heading.append(year);
-  }appendEnglishNewBadge(heading,r);main.append(heading);
+  }if(r.top10===true){const badge=element('span','gz-top10-badge','⭐ TOP 10');badge.style.cssText='display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;margin-inline-start:7px;padding:3px 9px;border:1px solid #c79735;border-radius:9px;background:#fff1bf;color:#684300;font-size:.7em;font-weight:900;direction:ltr';badge.title=lang==='ar'?'من اختيارات بويوسف':lang==='zh'?'布优素福推荐':'BouYousef pick';heading.append(badge);}appendEnglishNewBadge(heading,r);main.append(heading);
   if(r.en&&r.en!==name(r))addP(main,'gz-en',r.en);
   if(r.zh&&r.zh!==name(r))addP(main,'gz-zh',r.zh);
   if(r.metro){const shortMetro=metroCompact(r.metro);if(shortMetro)addP(main,'gz-info gz-metro-compact','🚇 '+m.metro+': '+shortMetro);}
